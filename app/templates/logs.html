@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}操作日志 | LAN-Monitor{% endblock %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12"><h2><i class="bi bi-journal-text"></i> 操作日志</h2></div>
+</div>
+<div class="row mb-3">
+    <div class="col-md-2"><select class="form-select" id="log-level-filter"><option value="">全部级别</option><option value="INFO">INFO</option><option value="WARNING">WARNING</option><option value="ERROR">ERROR</option><option value="DEBUG">DEBUG</option></select></div>
+    <div class="col-md-2"><select class="form-select" id="log-category-filter"><option value="">全部分类</option><option value="system">系统</option><option value="user">用户操作</option><option value="scan">设备扫描</option><option value="alert">告警</option></select></div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary" id="btn-export-csv"><i class="bi bi-download"></i> 导出CSV</button></div>
+</div>
+<div class="table-responsive"><table class="table table-hover" id="logs-table"><thead><tr><th>时间</th><th>级别</th><th>分类</th><th>消息</th></tr></thead><tbody></tbody></table></div>
+<nav><ul class="pagination" id="logs-pagination"></ul></nav>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/logs.js') }}"></script>{% endblock %}

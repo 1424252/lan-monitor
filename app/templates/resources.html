@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}资源监控 | LAN-Monitor{% endblock %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12"><h2><i class="bi bi-cpu"></i> 资源监控</h2></div>
+</div>
+<div class="row mb-4">
+    <div class="col-md-4"><div class="card"><div class="card-body text-center"><h5>CPU 使用率</h5><canvas id="cpuGauge" height="160"></canvas><h3 id="cpu-val">0%</h3></div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body text-center"><h5>内存 使用率</h5><canvas id="memGauge" height="160"></canvas><h3 id="mem-val">0%</h3></div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body text-center"><h5>磁盘 使用率</h5><canvas id="diskGauge" height="160"></canvas><h3 id="disk-val">0%</h3></div></div></div>
+</div>
+<div class="row"><div class="col-12"><div class="card"><div class="card-header">资源使用趋势 <select class="form-select d-inline w-auto" id="trend-range"><option value="1h">近1小时</option><option value="6h">近6小时</option><option value="24h">近24小时</option><option value="7d">近7天</option></select></div><div class="card-body"><canvas id="trendChart" height="300"></canvas></div></div></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/resources.js') }}"></script>{% endblock %}

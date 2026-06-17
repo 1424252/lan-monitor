@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}告警管理 | LAN-Monitor{% endblock %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12"><h2><i class="bi bi-bell"></i> 告警管理</h2></div>
+</div>
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#alert-history-tab">告警历史</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#alert-rules-tab">告警规则</a></li>
+</ul>
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="alert-history-tab">
+        <div class="row mb-2"><div class="col-md-3"><select class="form-select" id="alert-severity-filter"><option value="">全部级别</option><option value="info">信息</option><option value="warning">警告</option><option value="critical">严重</option></select></div></div>
+        <div class="table-responsive"><table class="table table-hover" id="alerts-table"><thead><tr><th>时间</th><th>类型</th><th>目标</th><th>消息</th><th>级别</th><th>状态</th><th>操作</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tab-pane fade" id="alert-rules-tab">
+        <button class="btn btn-primary mb-3" id="btn-add-rule"><i class="bi bi-plus-circle"></i> 添加规则</button>
+        <div class="row" id="rules-container"></div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}服务监控 | LAN-Monitor{% endblock %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12"><h2><i class="bi bi-diagram-3"></i> 服务监控</h2></div>
+</div>
+<div class="row mb-3">
+    <div class="col-md-3"><button class="btn btn-primary w-100" id="btn-add-service"><i class="bi bi-plus-circle"></i> 添加服务</button></div>
+    <div class="col-md-3"><button class="btn btn-outline-info w-100" id="btn-check-all"><i class="bi bi-arrow-repeat"></i> 检查全部</button></div>
+    <div class="col-md-3"><select class="form-select" id="filter-svc-status"><option value="">全部状态</option><option value="up">正常</option><option value="down">异常</option><option value="unknown">未知</option></select></div>
+</div>
+<div class="row"><div class="col-12"><div class="table-responsive"><table class="table table-hover" id="services-table"><thead><tr><th>名称</th><th>目标地址</th><th>端口</th><th>检查类型</th><th>状态</th><th>响应时间</th><th>最后检查</th><th>间隔(秒)</th><th>操作</th></tr></thead><tbody></tbody></table></div></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/services.js') }}"></script>{% endblock %}
