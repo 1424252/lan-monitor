@@ -15,6 +15,11 @@ def create_app(config_class=Config):
     instance_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'instance')
     os.makedirs(instance_dir, exist_ok=True)
 
+    # 会话配置
+    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'lan-monitor-secret-key-2026')
+    app.config['SESSION_PERMANENT'] = True
+    app.config['PERMANENT_SESSION_LIFETIME'] = 86400  # 24小时
+
     # 初始化扩展
     db.init_app(app)
     socketio.init_app(app)
@@ -31,6 +36,7 @@ def create_app(config_class=Config):
 
     # 注册Blueprint
     from app.routes.views import pages_bp
+    from app.routes.auth import auth_bp
     from app.routes.api_devices import devices_bp
     from app.routes.api_services import services_bp
     from app.routes.api_resources import resources_bp
@@ -40,6 +46,7 @@ def create_app(config_class=Config):
     from app.routes.api_stats import stats_bp
 
     app.register_blueprint(pages_bp)
+    app.register_blueprint(auth_bp, url_prefix='/api')
     app.register_blueprint(devices_bp, url_prefix='/api')
     app.register_blueprint(services_bp, url_prefix='/api')
     app.register_blueprint(resources_bp, url_prefix='/api')
@@ -52,9 +59,10 @@ def create_app(config_class=Config):
     from app.routes.socket_events import register_socket_events
     register_socket_events(socketio)
 
-    # 初始化默认配置
+    # 初始化默认配置和默认管理员账号
     with app.app_context():
         _init_default_settings()
+        _init_default_admin()
 
     # 启动定时任务调度器（需要在应用上下文中读取数据库配置）
     with app.app_context():
@@ -62,6 +70,21 @@ def create_app(config_class=Config):
             from app.tasks.scheduler import init_scheduler
             init_scheduler(scheduler, app)
             scheduler.start()
+
+    # 为API路由添加全局登录验证（auth相关路由除外）
+    @app.before_request
+    def require_login_for_api():
+        from flask import request, session, jsonify
+        # 仅拦截 /api/ 开头的请求
+        if request.path.startswith('/api/'):
+            # 放行认证相关路由
+            if request.path.startswith('/api/auth/'):
+                return
+            # 放行静态资源和Socket.IO
+            if request.path.startswith('/api/static') or request.path.startswith('/api/socket.io'):
+                return
+            if 'user_id' not in session:
+                return jsonify({'error': '请先登录', 'redirect': '/login'}), 401
 
     return app
 
@@ -92,3 +115,18 @@ def _init_default_settings():
         if not Setting.query.get(key):
             db.session.add(Setting(key=key, value=value, description=desc))
     db.session.commit()
+
+
+def _init_default_admin():
+    """初始化默认管理员账号（如果没有任何用户）"""
+    from app.models import User
+
+    if User.query.count() == 0:
+        admin = User(
+            username='admin',
+            email='admin@lan-monitor.local',
+            role='admin',
+        )
+        admin.set_password('admin123')
+        db.session.add(admin)
+        db.session.commit()

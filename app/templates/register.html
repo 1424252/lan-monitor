@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 | LAN-Monitor</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); min-height:100vh; display:flex; align-items:center; }
+        .register-card { max-width:440px; width:100%; }
+        .card { border-radius: 1rem; border: none; }
+        .card-header { border-radius: 1rem 1rem 0 0 !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="register-card mx-auto">
+            <div class="card shadow-lg">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h4 class="mb-0"><i class="bi bi-person-plus"></i> 注册新账号</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div id="error-msg" class="alert alert-danger d-none"></div>
+                    <div id="success-msg" class="alert alert-success d-none"></div>
+                    <form id="register-form">
+                        <div class="mb-3">
+                            <label class="form-label">用户名 *</label>
+                            <input type="text" class="form-control" id="username" placeholder="2-64个字符" required autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">邮箱 *</label>
+                            <input type="email" class="form-control" id="email" placeholder="your@email.com" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">密码 *</label>
+                            <input type="password" class="form-control" id="password" placeholder="至少6位" required minlength="6">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">确认密码 *</label>
+                            <input type="password" class="form-control" id="password2" placeholder="再次输入密码" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100 mb-3">
+                            <i class="bi bi-check-circle"></i> 注 册
+                        </button>
+                    </form>
+                    <div class="text-center">
+                        <small class="text-muted">已有账号？<a href="/login">返回登录</a></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorEl = document.getElementById('error-msg');
+            const successEl = document.getElementById('success-msg');
+            errorEl.classList.add('d-none');
+            successEl.classList.add('d-none');
+
+            try {
+                const resp = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value.trim(),
+                        email: document.getElementById('email').value.trim(),
+                        password: document.getElementById('password').value,
+                        password2: document.getElementById('password2').value,
+                    }),
+                });
+                const data = await resp.json();
+                if (resp.ok) {
+                    successEl.textContent = '注册成功！正在跳转...';
+                    successEl.classList.remove('d-none');
+                    setTimeout(() => { window.location.href = '/'; }, 1500);
+                } else {
+                    errorEl.textContent = data.error || '注册失败';
+                    errorEl.classList.remove('d-none');
+                }
+            } catch (e) {
+                errorEl.textContent = '网络错误，请重试';
+                errorEl.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html>
